@@ -1,10 +1,13 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 export default function NotFound() {
   return (
     <div className="wrapper">
       <div className="child">
-        <img src="/blacklogo.png" alt="GPT logo" className="logo"></img>
+        <span className="brandMark heroMark" aria-hidden="true">
+          A
+        </span>
         <h1>404 Not Found</h1>
         <p>
           Where we are, there's only air,
@@ -13,6 +16,10 @@ export default function NotFound() {
           <br /> Questions linger, answers evade.
           <br /> Not all paths lead where we care.
         </p>
+        <Link to="/" className="homeLink">
+          <i className="fa-solid fa-arrow-left"></i>
+          Back to AskPranjal
+        </Link>
       </div>
     </div>
   );

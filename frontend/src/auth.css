@@ -1,104 +1,144 @@
-/* For login and signup page from jwt docs */
-
 .container {
-  height: 100vh;
-}
-
-.flex {
+  min-height: 100vh;
   display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 90%;
+  flex-direction: column;
+  padding: 24px;
+  background-color: var(--bg-base);
 }
 
 .top-text {
-  color: #000;
-  font-size: 1.3rem;
-  font-weight: 700;
-  position: relative;
-  top: 2rem;
-  left: 2rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  max-width: 130px;
-  cursor: pointer;
+  gap: 10px;
+  width: fit-content;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-label {
-  font-size: 1.2rem;
-  color: #656262;
+.authCenter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
 }
 
 .form_container {
-  background-color: #fff;
-  padding: 2rem 3rem;
-  border-radius: 0.5rem;
   width: 100%;
-  max-width: 300px;
-  box-shadow: 8px 8px 24px 0px rgba(66, 68, 90, 1);
+  max-width: 400px;
+  padding: 36px 32px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 30px rgba(38, 35, 31, 0.06);
+  animation: fadeSlideUp 0.24s ease;
 }
 
-.form_container > h2 {
-  margin-block: 1rem;
-  padding-block: 0.6rem;
-  color: #000;
+.form_container>h2 {
+  font-family: var(--font-serif);
   font-size: 1.9rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin: 0 0 6px;
 }
 
-.form_container > form {
+.authSubtitle {
+  margin: 0 0 24px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.form_container>form {
   display: flex;
   flex-direction: column;
-  gap: 1.4rem;
+  gap: 16px;
 }
 
-.form_container div {
+.formField {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 6px;
 }
 
-.form_container input {
-  color: #000;
-  border: none;
-  padding: 0.5rem;
-  border-bottom: 1px solid gray;
-  font-size: 1.1rem;
+.formField label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.formField input {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 0.94rem;
   outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.form_container input::placeholder {
-  font-size: 0.9rem;
-  font-style: italic;
+.formField input::placeholder {
+  color: var(--text-muted);
 }
 
-.form_container button {
-  background-color: #131313;
-  color: #fff;
+.formField input:focus {
+  background-color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form_container button[type="submit"] {
+  margin-top: 6px;
+  width: 100%;
+  padding: 11px 16px;
   border: none;
-  padding: 0.8rem;
-  font-size: 1rem;
+  border-radius: var(--radius-md);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 600;
   cursor: pointer;
-  border-radius: 2rem;
+  transition: background 0.15s ease;
+}
+
+.form_container button[type="submit"]:hover {
+  background-color: var(--accent-hover);
 }
 
 .fix-color {
-  color: #5d5d5d;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
-span a {
+.fix-color a {
+  color: var(--accent);
+  font-weight: 600;
   text-decoration: none;
-  color: #000;
 }
 
-@media (max-width: 400px) {
-  .form_container{
-    padding: 2rem 1rem;
+.fix-color a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding: 16px;
   }
-}
 
-@media (max-width: 800px) {
   .top-text {
-    left: 50%;
-    transform: translateX(-50%);
+    margin: 0 auto;
+  }
+
+  .form_container {
+    padding: 28px 20px;
   }
 }

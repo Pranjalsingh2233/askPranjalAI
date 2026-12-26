@@ -18,12 +18,12 @@ router.get("/thread", userVerification, async (req, res) => {
 });
 
 //Get specific thread
-router.get("/thread/:id", async (req, res) => {
+router.get("/thread/:id", userVerification, async (req, res) => {
   const { id } = req.params;
   try {
-    const thread = await Thread.findById(id);
+    const thread = await Thread.findOne({ _id: id, user: req.user._id });
     if (!thread) {
-      res.status(404).json({ error: "Chats not found" });
+      return res.status(404).json({ error: "Chats not found" });
     }
     res.status(200).json(thread.messages);
   } catch (err) {
@@ -33,12 +33,15 @@ router.get("/thread/:id", async (req, res) => {
 });
 
 //Destroy specific thread
-router.delete("/thread/:id", async (req, res) => {
+router.delete("/thread/:id", userVerification, async (req, res) => {
   const { id } = req.params;
   try {
-    const thread = await Thread.findByIdAndDelete(id);
+    const thread = await Thread.findOneAndDelete({
+      _id: id,
+      user: req.user._id,
+    });
     if (!thread) {
-      res.status(404).json({ error: "Failed to delete chats" });
+      return res.status(404).json({ error: "Failed to delete chats" });
     }
     res.status(200).json({ success: "Chats deleted successfully" });
   } catch (err) {
@@ -46,6 +49,35 @@ router.delete("/thread/:id", async (req, res) => {
     res.status(500).json({ error: "Failed to delete chats" });
   }
 });
+
+const MAX_HISTORY_MESSAGES = 5;
+const MAX_MESSAGE_CHARS = 1000;
+const MAX_HISTORY_CHARS = 4000;
+
+const buildHistoryMessages = (threadMessages = []) => {
+  const recent = threadMessages.slice(-MAX_HISTORY_MESSAGES);
+  const history = [];
+  let totalChars = 0;
+
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const { role, content } = recent[i];
+    if (!role || !content) continue;
+
+    const trimmed =
+      content.length > MAX_MESSAGE_CHARS
+        ? content.slice(0, MAX_MESSAGE_CHARS) + "..."
+        : content;
+
+    if (totalChars + trimmed.length > MAX_HISTORY_CHARS) {
+      break;
+    }
+
+    history.unshift({ role, content: trimmed });
+    totalChars += trimmed.length;
+  }
+
+  return history;
+};
 
 //To create threads and chats
 router.post("/chat", userVerification, async (req, res) => {
@@ -56,8 +88,18 @@ router.post("/chat", userVerification, async (req, res) => {
       .json({ error: "Please provide all required fields" });
   }
   try {
-    const response = await getOpenAIApiRes(message);
-    let thread;
+    let thread = null;
+    if (id !== "new") {
+      thread = await Thread.findOne({ _id: id, user: req.user._id });
+      if (!thread) {
+        return res.status(404).json({ error: "Thread not found" });
+      }
+    }
+
+    const history = thread ? buildHistoryMessages(thread.messages) : [];
+    const messages = [...history, { role: "user", content: message }];
+    const response = await getOpenAIApiRes(messages);
+
     if (id === "new") {
       thread = new Thread({
         title: message.slice(0, 24),
@@ -69,10 +111,6 @@ router.post("/chat", userVerification, async (req, res) => {
       });
       await thread.save();
     } else {
-      thread = await Thread.findOne({ _id: id, user: req.user._id });
-      if (!thread) {
-        return res.status(404).json({ error: "Thread not found" });
-      }
       thread.messages.push({ role: "user", content: message });
       thread.messages.push({ role: "assistant", content: response });
       await thread.save();
@@ -89,10 +127,18 @@ router.post("/chat", userVerification, async (req, res) => {
   }
 });
 
-router.post("/test", async (req, res) => {
+router.post("/test", userVerification, async (req, res) => {
   const { mssg } = req.body;
-  const response = await getOpenAIApiRes(mssg);
-  res.json(response.choices[0].message.content);
+  if (!mssg) {
+    return res.status(400).json({ error: "Please provide mssg" });
+  }
+  try {
+    const response = await getOpenAIApiRes(mssg);
+    res.json(response);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
 });
 
 module.exports = router;

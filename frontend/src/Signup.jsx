@@ -4,6 +4,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import "./auth.css";
 import { MyContext } from "./MyContext";
+import { API_URL } from "./config";
 
 const Signup = () => {
   const { setUser } = useContext(MyContext);
@@ -14,6 +15,7 @@ const Signup = () => {
     username: "",
   });
   const { email, password, username } = inputValue;
+
   const handleOnChange = (e) => {
     const { name, value } = e.target;
     setInputValue({
@@ -35,7 +37,7 @@ const Signup = () => {
     e.preventDefault();
     try {
       const { data } = await axios.post(
-        "https://chatgpt-se61.onrender.com/api/signup",
+        `${API_URL}/api/signup`,
         {
           ...inputValue,
         },
@@ -53,9 +55,9 @@ const Signup = () => {
       }
     } catch (error) {
       console.log(error);
+      handleError("Unable to create account right now.");
     }
     setInputValue({
-      ...inputValue,
       email: "",
       password: "",
       username: "",
@@ -64,52 +66,56 @@ const Signup = () => {
 
   return (
     <div className="container">
-      <span className="top-text">
-        <img
-          src="/blacklogo.png"
-          alt="GPT logo"
-          className="logo"
-          style={{ marginRight: "0.5rem" }}
-        ></img>
-        ChatGPT
-      </span>
-      <div className="flex">
+      <Link to="/" className="top-text">
+        <span className="brandMark sidebarMark" aria-hidden="true">
+          A
+        </span>
+        AskPranjal
+      </Link>
+      <div className="authCenter">
         <div className="form_container">
-          <h2>Signup Account</h2>
+          <h2>Create account</h2>
+          <p className="authSubtitle">Start chatting inside AskPranjal.</p>
           <form onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="email">Email</label>
+            <div className="formField">
+              <label htmlFor="signup-email">Email</label>
               <input
+                id="signup-email"
                 type="email"
                 name="email"
                 value={email}
-                placeholder="Enter your email"
+                placeholder="you@example.com"
                 onChange={handleOnChange}
+                autoComplete="email"
               />
             </div>
-            <div>
-              <label htmlFor="email">Username</label>
+            <div className="formField">
+              <label htmlFor="signup-username">Username</label>
               <input
+                id="signup-username"
                 type="text"
                 name="username"
                 value={username}
-                placeholder="Enter your username"
+                placeholder="Choose a username"
                 onChange={handleOnChange}
+                autoComplete="username"
               />
             </div>
-            <div>
-              <label htmlFor="password">Password</label>
+            <div className="formField">
+              <label htmlFor="signup-password">Password</label>
               <input
+                id="signup-password"
                 type="password"
                 name="password"
                 value={password}
-                placeholder="Enter your password"
+                placeholder="Create a password"
                 onChange={handleOnChange}
+                autoComplete="new-password"
               />
             </div>
-            <button type="submit">Submit</button>
+            <button type="submit">Create account</button>
             <span className="fix-color">
-              Already have an account? <Link to={"/login"}>Login</Link>
+              Already have an account? <Link to="/login">Sign in</Link>
             </span>
           </form>
         </div>
