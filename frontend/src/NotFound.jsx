@@ -5,9 +5,11 @@ export default function NotFound() {
   return (
     <div className="wrapper">
       <div className="child">
-        <span className="brandMark heroMark" aria-hidden="true">
-          A
-        </span>
+        <img
+          src="/askpranjal-mark.svg"
+          alt="AskPranjal"
+          className="brandMark heroMark"
+        />
         <h1>404 Not Found</h1>
         <p>
           Where we are, there's only air,

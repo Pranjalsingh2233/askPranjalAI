@@ -26,7 +26,7 @@ Full-stack AI chat workspace built with **React 19 + Vite** (frontend) and **Exp
 └── frontend/
     ├── public/
     │   ├── _redirects           # Netlify SPA fallback rule
-    │   └── askpranjal-mark.svg  # Terracotta "A" favicon
+    │   └── askpranjal-mark.svg  # Terracotta dialogue & spark logo / favicon
     ├── src/
     │   ├── App.css              # Warm Cream tokens, base layout, toast styling
     │   ├── App.jsx              # Shared React Context state & routes

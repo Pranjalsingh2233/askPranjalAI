@@ -67,9 +67,11 @@ const Signup = () => {
   return (
     <div className="container">
       <Link to="/" className="top-text">
-        <span className="brandMark sidebarMark" aria-hidden="true">
-          A
-        </span>
+        <img
+          src="/askpranjal-mark.svg"
+          alt="AskPranjal"
+          className="brandMark sidebarMark"
+        />
         AskPranjal
       </Link>
       <div className="authCenter">

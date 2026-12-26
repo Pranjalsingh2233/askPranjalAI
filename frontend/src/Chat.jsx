@@ -119,9 +119,11 @@ export default function Chat({ loading, onSelectStarter }) {
     <div className="chatScrollArea">
       {newChat && prevChats.length === 0 ? (
         <section className="newChat">
-          <span className="brandMark heroMark" aria-hidden="true">
-            A
-          </span>
+          <img
+            src="/askpranjal-mark.svg"
+            alt="AskPranjal"
+            className="brandMark heroMark"
+          />
           <h1>How can I help today?</h1>
           <p className="heroSubtitle">
             Ask a question, debug code, or draft something quick.
@@ -164,9 +166,11 @@ export default function Chat({ loading, onSelectStarter }) {
                   <p className="userMessage">{chat.content}</p>
                 ) : (
                   <>
-                    <span className="brandMark assistantMark" aria-hidden="true">
-                      A
-                    </span>
+                    <img
+                      src="/askpranjal-mark.svg"
+                      alt="AskPranjal"
+                      className="brandMark assistantMark"
+                    />
                     <div className="assistantBody">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
@@ -192,9 +196,11 @@ export default function Chat({ loading, onSelectStarter }) {
 
           {loading && (
             <div className="thinkingRow">
-              <span className="brandMark assistantMark" aria-hidden="true">
-                A
-              </span>
+              <img
+                src="/askpranjal-mark.svg"
+                alt="AskPranjal"
+                className="brandMark assistantMark"
+              />
               <div className="thinkingBubble">
                 <PulseLoader color="#c96442" size={5} speedMultiplier={0.75} />
                 <span>Thinking...</span>

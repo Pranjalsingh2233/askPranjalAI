@@ -99,9 +99,11 @@ export default function Sidebar() {
       <aside className={isCollapsed ? "sidebar open" : "sidebar"}>
         <div className="sidebarHeader">
           <div className="brandLockup" onClick={createNewChat}>
-            <span className="brandMark sidebarMark" aria-hidden="true">
-              A
-            </span>
+            <img
+              src="/askpranjal-mark.svg"
+              alt="AskPranjal"
+              className="brandMark sidebarMark"
+            />
             <span className="brandName">AskPranjal</span>
           </div>
           <button

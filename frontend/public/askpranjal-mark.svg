@@ -1,4 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="16" fill="#c96442"/>
-  <text x="32" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="600" fill="#ffffff">A</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d2704e"/>
+      <stop offset="100%" stop-color="#b55233"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <!-- Minimal rounded dialogue silhouette with smooth tail -->
+  <path
+    d="M25.5 16H38.5C45.4036 16 51 21.5964 51 28.5C51 35.4036 45.4036 41 38.5 41H26.4L17.9 47.1C16.85 47.85 15.4 47.0 15.6 45.7L17.2 38.2C14.55 35.9 13 32.4 13 28.5C13 21.5964 18.5964 16 25.5 16Z"
+    fill="#fdfbf7"
+  />
+  <!-- Crisp geometric four-point spark cutout -->
+  <path
+    d="M31.5 20.4C31.5 25.2 34.4 28.2 39.2 28.5C34.4 28.8 31.5 31.8 31.5 36.6C31.5 31.8 28.6 28.8 23.8 28.5C28.6 28.2 31.5 25.2 31.5 20.4Z"
+    fill="#c96442"
+  />
+  <!-- Companion spark dot -->
+  <circle cx="41.4" cy="21.4" r="2.1" fill="#c96442"/>
 </svg>
