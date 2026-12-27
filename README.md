@@ -1,6 +1,6 @@
 # AskPranjal
 
-Full-stack AI chat workspace built with **React 19 + Vite** (frontend) and **Express 5 + MongoDB** (backend), featuring JWT cookie authentication, user-scoped conversation threads, bounded 5-message chat memory, automatic **OpenAI → Gemini** fallback, and a clean **Warm Cream** UI.
+Full-stack AI chat workspace built with **React 19 + Vite** (frontend) and **Express 5 + MongoDB** (backend), featuring JWT cookie authentication, user-scoped conversation threads, bounded 5-message chat memory, **image + text/code attachments** (metadata-only storage), automatic **OpenAI → Gemini** fallback, and a clean **Warm Cream** UI.
 
 ## Project Structure
 
@@ -13,7 +13,7 @@ Full-stack AI chat workspace built with **React 19 + Vite** (frontend) and **Exp
 │   │   ├── authMiddleware.js   # Soft cookie check for POST /api/ ({ status, user })
 │   │   └── verifyUser.js       # Route guard (401 if missing/invalid token or deleted user)
 │   ├── models/
-│   │   ├── thread.js           # Thread & embedded message schema (role, content, user)
+│   │   ├── thread.js           # Thread, message & attachment metadata schema
 │   │   └── user.js             # User schema with bcrypt password hashing pre-save hook
 │   ├── routes/
 │   │   ├── authRoute.js        # /api/signup, /api/login, /api/logout, /api/
@@ -21,7 +21,7 @@ Full-stack AI chat workspace built with **React 19 + Vite** (frontend) and **Exp
 │   ├── utils/
 │   │   ├── openAi.js           # OpenAI call with automatic Gemini fallback
 │   │   └── secretToken.js      # JWT creation (3-day expiry)
-│   ├── server.js               # Express app, CORS, cookie-parser, MongoDB connection
+│   ├── server.js               # Express app (8mb JSON limit), CORS, cookie-parser, MongoDB
 │   └── package.json
 └── frontend/
     ├── public/
@@ -64,7 +64,7 @@ flowchart TD
     Sidebar -->|"Delete thread"| DelThread["DELETE /api/thread/:id"]
 
     App -->|"Enter / Send / Starter card"| Optimistic["Show user message immediately\nClear input & show Thinking..."]
-    Optimistic --> SendChat["POST /api/chat { id, message }"]
+    Optimistic --> SendChat["POST /api/chat { id, message, attachment? }"]
     SendChat --> Guard["verifyUser.js\n(401 if invalid / deleted user)"]
     LoadThread --> Guard
     DelThread --> Guard
@@ -76,7 +76,7 @@ flowchart TD
     EmptyHist --> AI
 
     AI --> OpenAI["OpenAI (gpt-4o-mini)"]
-    OpenAI -->|"Success"| Save["Save user + assistant messages"]
+    OpenAI -->|"Success"| Save["Save text + attachment metadata only"]
     OpenAI -->|"Error / missing key"| Gemini["Gemini Fallback\n(gemini-3.5-flash-lite)"]
     Gemini -->|"Success"| Save
     Gemini -->|"Both fail"| Err["500 → Rollback optimistic message\n& restore prompt with toast"]
@@ -88,8 +88,9 @@ flowchart TD
 ## Key Features
 
 ### Frontend
-- **Warm Cream Theme**: Paper-and-ink design (`#f6f3ee` canvas, `#ede8df` sidebar, `#fdfbf7` surfaces, `#c96442` terracotta accent) with **Newsreader** serif headings and **Inter** sans body text.
-- **Optimistic UI & Rollback**: Displays the user's message immediately, prevents duplicate sends while loading, and rolls back the message (restoring the prompt with a toast) if the API fails.
+- **Warm Cream Theme**: Paper-and-ink design (`#f6f3ee` canvas, `#ede8df` sidebar, `#fdfbf7` surfaces, `#c96442` terracotta accent) with **Newsreader** serif headings, **Inter** sans body text, custom dialogue/spark SVG logo, and matching themed toast notifications.
+- **Image & Text/Code Attachments**: Attach **PNG/JPG/WebP/GIF images** (up to **4 MB**, sent as base64 `image_url`) or **text/code files** (up to **1 MB**, read via `file.text()`), previewed in a removable chip above the composer and restored on send failure. Saved messages display lightweight metadata chips only.
+- **Optimistic UI & Rollback**: Displays the user's message immediately, prevents duplicate sends while loading, and rolls back the message (restoring the prompt and attachment with a toast) if the API fails.
 - **Starter Prompts**: Four clickable starter cards on new conversations.
 - **Rich Markdown**: `react-markdown`, `remark-gfm` (tables, task lists, strikethrough, auto-links), and `rehype-highlight` (`github.css` light theme).
 - **Copy Buttons & Auto-Scroll**: One-click copy on fenced code blocks and completed assistant replies, plus auto-scroll to the latest message.
@@ -99,7 +100,8 @@ flowchart TD
 
 ### Backend
 - **Authentication & Ownership Guards**: JWTs signed with `TOKEN_KEY` (3-day expiry) stored in an `httpOnly` cookie (`secure: true`, `sameSite: "none"`). All thread and chat routes enforce `verifyUser.js` and scope queries to `{ _id: id, user: req.user._id }`.
-- **Bounded Conversation Memory**: `POST /api/chat` loads the existing thread before calling the AI (returning `404` early if missing) and sends only the last **5 messages**, truncated to **1,000 chars/message** and **4,000 chars total**, stripped to `{ role, content }`.
+- **Bounded Conversation Memory**: `POST /api/chat` loads the existing thread before calling the AI (returning `404` early if missing) and sends only the last **5 messages**, truncated to **1,000 chars/message** and **4,000 chars total**, stripped to `{ role, content }` (with `[Attached: <name>]` markers when earlier messages had attachments).
+- **Metadata-Only Attachments**: Validates optional image (`4 MB` max, PNG/JPG/WebP/GIF) and text/code (`12,000` chars max sent to AI) payloads. `express.json({ limit: "8mb" })` handles base64 requests, while MongoDB stores only `{ name, kind, mimeType, size }` metadata (no raw image data or full file text). Binary documents like `.pdf`/`.docx` are not accepted.
 - **OpenAI → Gemini Fallback**: `utils/openAi.js` calls **OpenAI (`gpt-4o-mini`)** first and automatically falls back to **Gemini (`gemini-3.5-flash-lite`)** via its OpenAI-compatible endpoint if OpenAI fails or its key is missing.
 
 ## API Endpoints
@@ -113,7 +115,7 @@ flowchart TD
 | `GET` | `/api/thread` | Required | List current user's threads (newest updated first) |
 | `GET` | `/api/thread/:id` | Required | Fetch messages for a thread owned by the user |
 | `DELETE` | `/api/thread/:id` | Required | Delete a thread owned by the user |
-| `POST` | `/api/chat` | Required | Send `{ id: "new" \| threadId, message }`, persist & return AI reply |
+| `POST` | `/api/chat` | Required | Send `{ id: "new" \| threadId, message, attachment? }`, persist text + metadata & return AI reply |
 | `POST` | `/api/test` | Required | Test endpoint calling `getOpenAIApiRes(mssg)` |
 
 ## Frontend Routes
