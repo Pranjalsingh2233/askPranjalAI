@@ -163,7 +163,25 @@ export default function Chat({ loading, onSelectStarter }) {
                 key={idx}
               >
                 {chat.role === "user" ? (
-                  <p className="userMessage">{chat.content}</p>
+                  <div className="userMessage">
+                    {chat.attachments?.length > 0 && (
+                      <div className="msgAttachments">
+                        {chat.attachments.map((att, attIdx) => (
+                          <span className="msgAttachmentChip" key={attIdx}>
+                            <i
+                              className={
+                                att.kind === "image"
+                                  ? "fa-regular fa-image"
+                                  : "fa-regular fa-file-code"
+                              }
+                            ></i>
+                            <span>{att.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="userMessageText">{chat.content}</p>
+                  </div>
                 ) : (
                   <>
                     <img
