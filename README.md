@@ -108,6 +108,7 @@ flowchart TD
 
 | Method | Path | Auth | Description |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/health` | Public | Lightweight health check returning `{ status: "ok" }` |
 | `POST` | `/api/signup` | Public | Create account and set JWT cookie |
 | `POST` | `/api/login` | Public | Verify credentials and set JWT cookie |
 | `POST` | `/api/logout` | Public | Clear JWT cookie |
@@ -135,6 +136,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/chatgpt
 TOKEN_KEY=your_jwt_secret
 OPENAI_API_KEY=your_openai_api_key
 GEMINI_API_KEY=your_gemini_api_key
+FRONTEND_URL=http://localhost:5173,http://127.0.0.1:5173
 ```
 
 **`frontend/.env`** *(gitignored)*
@@ -142,7 +144,7 @@ GEMINI_API_KEY=your_gemini_api_key
 VITE_API_URL=http://localhost:8080
 ```
 
-> For production deployment, set `VITE_API_URL` on Netlify and `MONGODB_URI`, `TOKEN_KEY`, `OPENAI_API_KEY`, and `GEMINI_API_KEY` on your backend host.
+> `FRONTEND_URL` supports one URL or a comma-separated list of origins (trailing slashes are stripped). For production deployment, set `VITE_API_URL` on Netlify and `MONGODB_URI`, `TOKEN_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, and `FRONTEND_URL` on your backend host.
 
 ## Running Locally
 
@@ -162,7 +164,7 @@ npm install
 npm run dev
 ```
 
-CORS in `backend/server.js` allows `https://chatgpt-ai-chat.netlify.app`, `http://localhost:5173`, and `http://127.0.0.1:5173`.
+CORS in `backend/server.js` reads `FRONTEND_URL` (comma-separated origins supported); if unset, it defaults to `https://chatgpt-ai-chat.netlify.app`, `http://localhost:5173`, and `http://127.0.0.1:5173`.
 
 ### Frontend Scripts
 
