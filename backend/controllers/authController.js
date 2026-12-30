@@ -17,7 +17,7 @@ module.exports.Signup = async (req, res, next) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: true, // required for cross-site cookies over HTTPS
-      sameSite: "none", //this one too
+      sameSite: "lax", //this one too
       path: "/",
       maxAge: 3 * 24 * 60 * 60 * 1000,
     });
@@ -51,7 +51,7 @@ module.exports.Login = async (req, res, next) => {
     res.cookie("token", token, {
       httpOnly: true,
       secure: true, // required for cross-site cookies over HTTPS
-      sameSite: "none", //this one too
+      sameSite: "lax", //this one too
       path: "/",
       maxAge: 3 * 24 * 60 * 60 * 1000,
     });
@@ -71,7 +71,7 @@ module.exports.Logout = (req, res) => {
   res.clearCookie("token", {
     httpOnly: true,
     secure: true,
-    sameSite: "none",
+    sameSite: "lax",
     path: "/",
   });
   res.status(201).json({ message: "Logged out successfully", success: true });
